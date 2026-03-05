@@ -1,0 +1,1 @@
+[{"url": "https://www.google.com", "alias": "Google", "ultimo_status": "200", "latencia": 321.469}, {"url": "https://sitio-que-no-existe-123.com", "alias": "Sitio inexistente", "ultimo_status": "Error", "latencia": 0}, {"url": "https://vimeo.com", "alias": "Vimeo", "ultimo_status": "200", "latencia": 391.864, "keyword": "Video"}]
