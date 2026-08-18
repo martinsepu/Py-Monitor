@@ -1,11 +1,21 @@
 from fastapi import FastAPI, HTTPException, status, BackgroundTasks
+from contextlib import asynccontextmanager
 from typing import Optional, List
 from monitor import Monitor
 from website import *
 from pydantic import BaseModel, Field
 from uuid import UUID, uuid4
 
-app = FastAPI(title="PyQA Monitor API")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    monitor = Monitor(sitios_db)
+    try:
+        monitor.cargar_desde_archivo("reporte.json")
+    except FileNotFoundError:
+        pass
+    yield
+    
+app = FastAPI(title="PyQA Monitor API", lifespan=lifespan)
 
 sitios_db = []
 
@@ -23,9 +33,15 @@ class SitioUpdate(BaseModel):
     latencia: Optional[float] = None
     keyword: Optional[str] = None
 
+
 @app.get("/sitios", response_model=List[ContentCheckWebsite | Website])
 def obtener_sitios():
     return sitios_db
+
+@app.get("/sitios/salud", response_model=dict)
+def obtener_reporte_sitios():
+    monitor = Monitor(sitios_db)
+    return monitor.generar_reporte_sitios()
 
 @app.get("/sitios/{id}", response_model=ContentCheckWebsite | Website)
 def obtener_sitio_por_id(id:UUID):
